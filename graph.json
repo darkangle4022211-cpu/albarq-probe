@@ -1,0 +1,199 @@
+{
+  "project": "albarq_temp_albarq_probe",
+  "version": "1.0.0",
+  "architecture": ".NET 6 CLI Data Inspection Probe Utility",
+  "description": "High-speed .NET 6 CLI diagnostic and schema validation utility for testing and inspecting SQLite database records, stock quantities, weighted costs, and sales rates.",
+  "generated_at": "2026-09-24T18:29:42Z",
+  "directed": false,
+  "multigraph": false,
+  "graph": {
+    "name": "albarq_temp_albarq_probe"
+  },
+  "stats": {
+    "total_nodes": 5,
+    "total_edges": 5,
+    "subsystems": 3
+  },
+  "groups": {
+    "cli": {
+      "name": "CLI Entrypoint & Diagnostics",
+      "description": "Console harness executing automated SQLite queries."
+    },
+    "sqlite_driver": {
+      "name": "Microsoft.Data.Sqlite Engine",
+      "description": "Underlying ADO.NET connection and query execution provider."
+    },
+    "data_target": {
+      "name": "Integration Test Database",
+      "description": "Target test database storing items and valuation state."
+    }
+  },
+  "nodes": [
+    {
+      "id": "probe_entry",
+      "label": "Program.cs",
+      "type": "entrypoint",
+      "file_type": "code",
+      "group": "cli",
+      "path": "Program.cs",
+      "description": "Console probe entrypoint: opens SQLite DB, validates file existence, runs query.",
+      "source_file": "Program.cs",
+      "norm_label": "program.cs",
+      "community": 395
+    },
+    {
+      "id": "csproj_cfg",
+      "label": "Probe.csproj",
+      "type": "project_config",
+      "file_type": "config",
+      "group": "cli",
+      "path": "Probe.csproj",
+      "description": ".NET 6 SDK configuration referencing Microsoft.Data.Sqlite 6.0.22.",
+      "source_file": "Probe.csproj",
+      "norm_label": "probe.csproj",
+      "community": 395
+    },
+    {
+      "id": "sqlite_conn",
+      "label": "Microsoft.Data.Sqlite",
+      "type": "ado_driver",
+      "file_type": "code",
+      "group": "sqlite_driver",
+      "path": "Microsoft.Data.Sqlite.dll",
+      "description": "Direct ADO.NET driver executing low-overhead SQL commands.",
+      "source_file": "Microsoft.Data.Sqlite.dll",
+      "norm_label": "microsoft.data.sqlite",
+      "community": 219
+    },
+    {
+      "id": "items_query",
+      "label": "Items Valuation Query",
+      "type": "sql_query",
+      "file_type": "code",
+      "group": "sqlite_driver",
+      "path": "Program.cs#L14",
+      "description": "SQL SELECT query inspecting SKU, stock quantity, weighted cost, and sale rate.",
+      "source_file": "Program.cs#L14",
+      "norm_label": "items valuation query",
+      "community": 219
+    },
+    {
+      "id": "test_db",
+      "label": "albarq_integration_test.db",
+      "type": "database_file",
+      "file_type": "data",
+      "group": "data_target",
+      "path": "tmp/albarq_integration_test.db",
+      "description": "Integration test SQLite database subject to probe analysis.",
+      "source_file": "tmp/albarq_integration_test.db",
+      "norm_label": "albarq_integration_test.db",
+      "community": 973
+    }
+  ],
+  "edges": [
+    {
+      "source": "probe_entry",
+      "target": "csproj_cfg",
+      "type": "configured_by",
+      "label": "Target: net6.0",
+      "protocol": "MSBuild",
+      "kind": "configured_by",
+      "weight": 1.0
+    },
+    {
+      "source": "probe_entry",
+      "target": "sqlite_conn",
+      "type": "instantiates",
+      "label": "new SqliteConnection()",
+      "protocol": "C# Call",
+      "kind": "instantiates",
+      "weight": 1.0
+    },
+    {
+      "source": "sqlite_conn",
+      "target": "test_db",
+      "type": "opens",
+      "label": "conn.Open()",
+      "protocol": "File Lock",
+      "kind": "opens",
+      "weight": 1.0
+    },
+    {
+      "source": "sqlite_conn",
+      "target": "items_query",
+      "type": "executes",
+      "label": "CreateCommand()",
+      "protocol": "SQLite SQL",
+      "kind": "executes",
+      "weight": 1.0
+    },
+    {
+      "source": "items_query",
+      "target": "probe_entry",
+      "type": "streams_results",
+      "label": "ExecuteReader()",
+      "protocol": "Data Stream",
+      "kind": "streams_results",
+      "weight": 1.0
+    }
+  ],
+  "links": [
+    {
+      "source": "probe_entry",
+      "target": "csproj_cfg",
+      "type": "configured_by",
+      "label": "Target: net6.0",
+      "protocol": "MSBuild",
+      "kind": "configured_by",
+      "weight": 1.0
+    },
+    {
+      "source": "probe_entry",
+      "target": "sqlite_conn",
+      "type": "instantiates",
+      "label": "new SqliteConnection()",
+      "protocol": "C# Call",
+      "kind": "instantiates",
+      "weight": 1.0
+    },
+    {
+      "source": "sqlite_conn",
+      "target": "test_db",
+      "type": "opens",
+      "label": "conn.Open()",
+      "protocol": "File Lock",
+      "kind": "opens",
+      "weight": 1.0
+    },
+    {
+      "source": "sqlite_conn",
+      "target": "items_query",
+      "type": "executes",
+      "label": "CreateCommand()",
+      "protocol": "SQLite SQL",
+      "kind": "executes",
+      "weight": 1.0
+    },
+    {
+      "source": "items_query",
+      "target": "probe_entry",
+      "type": "streams_results",
+      "label": "ExecuteReader()",
+      "protocol": "Data Stream",
+      "kind": "streams_results",
+      "weight": 1.0
+    }
+  ],
+  "data_flows": [
+    {
+      "name": "Integration Stock Valuation Inspection",
+      "steps": [
+        "1. Probe executable launched with target test DB path",
+        "2. File existence checked; size measured and printed",
+        "3. SQLite connection opened with exclusive read-only locks",
+        "4. Query retrieves SKU inventory counts and calculated weighted costs",
+        "5. Formatted valuation diagnostics streamed to terminal standard output"
+      ]
+    }
+  ]
+}
